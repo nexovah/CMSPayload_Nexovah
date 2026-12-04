@@ -88,6 +88,14 @@ export default buildConfig({
     client: {
       url: process.env.DATABASE_URI || '',
     },
+    // WAL lets reads proceed while a write is in flight (readers no longer
+    // block behind the single writer) — SQLite is still single-writer, but
+    // this is what actually matters under a burst of concurrent lead-form
+    // submits/page loads from paid traffic. busyTimeout makes a writer that
+    // does have to wait for another writer retry for up to 5s instead of
+    // failing immediately with SQLITE_BUSY.
+    wal: true,
+    busyTimeout: 5000,
   }),
   sharp,
   // Every real frontend origin that reads this API — production, dev, and
