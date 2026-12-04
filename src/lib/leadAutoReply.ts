@@ -100,9 +100,64 @@ function fillLeadOnlyTags(
     .replace(/\{\{\s*unsubscribe_url\s*\}\}/gi, unsubscribeUrl)
 }
 
+const FORM_TYPE_LABELS: Record<string, string> = {
+  'design-my-website': 'Build My Business',
+  crm: 'CRM Form',
+}
+
+// Plain internal "new lead" alert for formTypes with no customer-facing
+// auto-reply template (see the TEMPLATE_NAME_BY_FORM_TYPE check above) —
+// built from the Lead's own fields rather than a campaign template, since
+// there's no marketing-reply template to borrow admin-copy HTML from.
+async function notifyAdminsOfUntemplatedLead(payload: Payload, lead: LeadLike): Promise<void> {
+  const appSettings = await payload.findGlobal({ slug: 'app-settings' })
+  const siteSettings = await payload.findGlobal({ slug: 'site-settings' })
+  const adminEmails = (appSettings.adminNotificationEmails || siteSettings.contactEmail || '')
+    .split(',')
+    .map((s: string) => s.trim())
+    .filter(Boolean)
+  if (adminEmails.length === 0) return
+
+  const formLabel = FORM_TYPE_LABELS[lead.formType || ''] || lead.formType || 'Website'
+  const subject = `[New Lead] ${formLabel} form submission`
+  const rows: [string, string | null | undefined][] = [
+    ['Name', lead.name],
+    ['Email', lead.email],
+    ['Phone', lead.phone],
+    ['Message / Industry', lead.message],
+    ['Submitted', formatSubmissionDate(lead.createdAt)],
+  ]
+  const html = `
+    <div style="font-family:sans-serif;font-size:15px;color:#101010;">
+      <h2 style="margin:0 0 16px;">New ${formLabel} lead</h2>
+      <table cellpadding="8" cellspacing="0" style="border-collapse:collapse;">
+        ${rows
+          .filter(([, value]) => value)
+          .map(
+            ([label, value]) =>
+              `<tr><td style="font-weight:600;border-bottom:1px solid #eee;">${label}</td><td style="border-bottom:1px solid #eee;">${value}</td></tr>`,
+          )
+          .join('')}
+      </table>
+    </div>`
+
+  for (const adminEmail of adminEmails) {
+    await sendEmail(payload, { to: adminEmail, subject, html })
+  }
+}
+
 export async function sendLeadAutoReplyEmail(payload: Payload, lead: LeadLike): Promise<void> {
   const templateName = TEMPLATE_NAME_BY_FORM_TYPE[lead.formType || '']
-  if (!templateName) return // formType not covered by a lead-reply template (e.g. 'crm') — nothing to send
+  if (!templateName) {
+    // formType has no customer-facing auto-reply template (Design My
+    // Website contacts leads over WhatsApp, not email — email is even
+    // optional on that form; 'crm' has no reply flow either). The team
+    // still needs to know a lead came in, so send a plain internal alert
+    // to Email Settings → admin_notification_emails instead of returning
+    // silently.
+    await notifyAdminsOfUntemplatedLead(payload, lead)
+    return
+  }
 
   const template = await findTemplateByName(payload, templateName)
   if (!template?.rawHtml) {

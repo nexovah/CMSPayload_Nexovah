@@ -49,7 +49,11 @@ export const AppSettings: GlobalConfig = {
             {
               name: 'adminNotificationEmails',
               type: 'text',
-              admin: { description: 'Comma separated list of e-mail addresses to which admin notifications (import updates, campaign completion, failure, etc) should be sent.' },
+              label: 'Lead/Contact Notification Emails',
+              admin: {
+                description:
+                  'Comma separated list of e-mail addresses notified on every new Lead — Contact form, Get a Quote, and Build My Business (/build-my-business) all send here, plus import/campaign admin notifications. Add or remove addresses any time; takes effect on the next submission, no redeploy needed.',
+              },
             },
             {
               name: 'subscriptionsHeading',
