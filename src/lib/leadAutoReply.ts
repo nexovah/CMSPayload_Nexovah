@@ -119,7 +119,9 @@ async function notifyAdminsOfUntemplatedLead(payload: Payload, lead: LeadLike): 
   if (adminEmails.length === 0) return
 
   const formLabel = FORM_TYPE_LABELS[lead.formType || ''] || lead.formType || 'Website'
-  const subject = `[New Lead] ${formLabel} form submission`
+  const subject = `[New Lead] ${lead.name} — ${formLabel}`
+  const rootUrl = appSettings.rootUrl || process.env.NEXT_PUBLIC_SERVER_URL || 'https://cms.nexovah.com'
+  const adminLeadUrl = `${rootUrl}/admin/collections/leads/${lead.id}`
   const rows: [string, string | null | undefined][] = [
     ['Name', lead.name],
     ['Email', lead.email],
@@ -127,17 +129,58 @@ async function notifyAdminsOfUntemplatedLead(payload: Payload, lead: LeadLike): 
     ['Message / Industry', lead.message],
     ['Submitted', formatSubmissionDate(lead.createdAt)],
   ]
+  // Same brand palette/shell as the Contact/Quote reply templates
+  // (#FAFFFB/#E7ECE3 panels, #013025/#00D45F accents, rounded 16px card,
+  // logo header) — just a leaner internal-alert layout, no marketing copy.
   const html = `
-    <div style="font-family:sans-serif;font-size:15px;color:#101010;">
-      <h2 style="margin:0 0 16px;">New ${formLabel} lead</h2>
-      <table cellpadding="8" cellspacing="0" style="border-collapse:collapse;">
-        ${rows
-          .filter(([, value]) => value)
-          .map(
-            ([label, value]) =>
-              `<tr><td style="font-weight:600;border-bottom:1px solid #eee;">${label}</td><td style="border-bottom:1px solid #eee;">${value}</td></tr>`,
-          )
-          .join('')}
+    <div style="margin:0; padding:0; background-color:#E7ECE3; font-family:'Inter',Arial,Helvetica,sans-serif;">
+      <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color:#E7ECE3;">
+        <tr>
+          <td align="center" style="padding:32px 12px;">
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="600" style="max-width:600px; width:100%; background-color:#FAFFFB; border-radius:16px; overflow:hidden;">
+              <tr>
+                <td align="center" style="padding:32px 40px 20px 40px;">
+                  <img src="https://cms.nexovah.com/api/campaign-media/file/Email_Logo_Nexovah.png" alt="Nexovah Technology" width="140" style="display:block; width:140px; height:auto;">
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:8px 40px 28px 40px;">
+                  <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                    <tr>
+                      <td style="background-color:#E7ECE3; border-radius:8px; padding:8px 14px;">
+                        <span style="font-size:13px; font-weight:600; color:#013025;">${formLabel} form</span>
+                      </td>
+                    </tr>
+                  </table>
+                  <h1 style="margin:18px 0 20px 0; font-size:24px; font-weight:800; line-height:1.3; color:#013025; letter-spacing:-0.3px;">
+                    New lead from ${lead.name}
+                  </h1>
+                  <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-collapse:collapse;">
+                    ${rows
+                      .filter(([, value]) => value)
+                      .map(
+                        ([label, value], i) =>
+                          `<tr>
+                            <td style="padding:12px 0; ${i > 0 ? 'border-top:1px solid #E7ECE3;' : ''} font-size:14px; font-weight:600; color:#6b6b6b; width:140px; vertical-align:top;">${label}</td>
+                            <td style="padding:12px 0; ${i > 0 ? 'border-top:1px solid #E7ECE3;' : ''} font-size:14px; color:#013025;">${value}</td>
+                          </tr>`,
+                      )
+                      .join('')}
+                  </table>
+                  <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-top:28px;">
+                    <tr>
+                      <td align="center" bgcolor="#00D45F" style="border-radius:8px;">
+                        <a href="${adminLeadUrl}" target="_blank" style="display:block; padding:12px 22px; font-size:14px; font-weight:700; color:#013025; text-decoration:none; white-space:nowrap;">
+                          View Lead in CMS →
+                        </a>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
       </table>
     </div>`
 
