@@ -52,7 +52,27 @@ type LeadLike = {
   serviceCategory?: string | null
   timelineDays?: number | null
   budget?: string | null
+  businessStage?: string | null
+  goLiveTimeline?: string | null
+  budgetFit?: string | null
+  qualified?: boolean | null
   createdAt?: string
+}
+
+const BUSINESS_STAGE_LABELS: Record<string, string> = {
+  running: "Yes, it's running",
+  launching: 'Launching soon',
+  idea: 'Just an idea',
+}
+const GO_LIVE_TIMELINE_LABELS: Record<string, string> = {
+  'this-week': 'This week',
+  'this-month': 'This month',
+  exploring: 'Just exploring',
+}
+const BUDGET_FIT_LABELS: Record<string, string> = {
+  yes: 'Yes, ready',
+  discuss: 'Need to discuss',
+  no: 'Looking for free',
 }
 
 async function findTemplateByName(payload: Payload, name: string) {
@@ -127,6 +147,9 @@ async function notifyAdminsOfUntemplatedLead(payload: Payload, lead: LeadLike): 
     ['Email', lead.email],
     ['Phone', lead.phone],
     ['Message / Industry', lead.message],
+    ...(lead.businessStage ? ([['Business running?', BUSINESS_STAGE_LABELS[lead.businessStage] || lead.businessStage]] as [string, string][]) : []),
+    ...(lead.goLiveTimeline ? ([['Go-live timeline', GO_LIVE_TIMELINE_LABELS[lead.goLiveTimeline] || lead.goLiveTimeline]] as [string, string][]) : []),
+    ...(lead.budgetFit ? ([['Budget fit', BUDGET_FIT_LABELS[lead.budgetFit] || lead.budgetFit]] as [string, string][]) : []),
     ['Submitted', formatSubmissionDate(lead.createdAt)],
   ]
   // Same brand palette/shell as the Contact/Quote reply templates

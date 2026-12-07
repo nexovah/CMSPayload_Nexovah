@@ -1451,6 +1451,22 @@ export interface Lead {
    */
   message?: string | null;
   /**
+   * Build My Business qualifying question — is the business running yet?
+   */
+  businessStage?: ('running' | 'launching' | 'idea') | null;
+  /**
+   * Build My Business qualifying question — when do they want to go live?
+   */
+  goLiveTimeline?: ('this-week' | 'this-month' | 'exploring') | null;
+  /**
+   * Build My Business qualifying question — is ₹9,999/year within budget?
+   */
+  budgetFit?: ('yes' | 'discuss' | 'no') | null;
+  /**
+   * Set automatically from the 3 qualifying answers above — true only if all 3 are serious answers. Unqualified Build My Business submissions are still saved here but are not reported to Meta/GA4 as a conversion.
+   */
+  qualified?: boolean | null;
+  /**
    * Where this lead came from. Use "+ Add new" in this field to create a new source on the fly.
    */
   source?: (number | null) | LeadSource;
@@ -3134,6 +3150,10 @@ export interface LeadsSelect<T extends boolean = true> {
   budgetCurrency?: T;
   budget?: T;
   message?: T;
+  businessStage?: T;
+  goLiveTimeline?: T;
+  budgetFit?: T;
+  qualified?: T;
   source?: T;
   sourcePage?: T;
   utmSource?: T;

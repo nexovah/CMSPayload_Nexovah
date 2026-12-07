@@ -4,6 +4,7 @@ import { defaultLeadSourceToWebsite } from '../hooks/defaultLeadSource'
 import { sendLeadAutoReply } from '../hooks/sendLeadAutoReply'
 import { forwardLeadToN8n } from '../hooks/n8nWebhook'
 import { sendMetaLeadCapiEvent } from '../hooks/metaCapi'
+import { computeLeadQualification } from '../hooks/leadQualification'
 
 // The "CRM" — every Contact form + Get a Quote form submission lands here,
 // tagged by formType so the two are filterable without needing two collections.
@@ -11,7 +12,7 @@ export const Leads: CollectionConfig = {
   slug: 'leads',
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'status', 'formType', 'source', 'email', 'phone', 'companyName', 'serviceCategory', 'createdAt'],
+    defaultColumns: ['name', 'status', 'formType', 'qualified', 'source', 'email', 'phone', 'companyName', 'serviceCategory', 'createdAt'],
     group: 'CRM',
     listSearchableFields: ['name', 'email', 'phone', 'companyName', 'message', 'utmSource', 'utmCampaign'],
   },
@@ -129,6 +130,45 @@ export const Leads: CollectionConfig = {
       admin: { description: 'Labeled "Message" on the Contact form, "Project Scope" on the Get a Quote form.' },
     },
     {
+      name: 'businessStage',
+      type: 'select',
+      admin: { description: 'Build My Business qualifying question — is the business running yet?' },
+      options: [
+        { label: "Yes, it's running", value: 'running' },
+        { label: 'Launching soon', value: 'launching' },
+        { label: 'Just an idea', value: 'idea' },
+      ],
+    },
+    {
+      name: 'goLiveTimeline',
+      type: 'select',
+      admin: { description: 'Build My Business qualifying question — when do they want to go live?' },
+      options: [
+        { label: 'This week', value: 'this-week' },
+        { label: 'This month', value: 'this-month' },
+        { label: 'Just exploring', value: 'exploring' },
+      ],
+    },
+    {
+      name: 'budgetFit',
+      type: 'select',
+      admin: { description: 'Build My Business qualifying question — is ₹9,999/year within budget?' },
+      options: [
+        { label: 'Yes, ready', value: 'yes' },
+        { label: 'Need to discuss', value: 'discuss' },
+        { label: 'Looking for free', value: 'no' },
+      ],
+    },
+    {
+      name: 'qualified',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        description: 'Set automatically from the 3 qualifying answers above — true only if all 3 are serious answers. Unqualified Build My Business submissions are still saved here but are not reported to Meta/GA4 as a conversion.',
+        readOnly: true,
+      },
+    },
+    {
       name: 'source',
       type: 'relationship',
       relationTo: 'lead-sources',
@@ -158,7 +198,7 @@ export const Leads: CollectionConfig = {
     { name: 'note', type: 'richText', admin: { description: 'Internal note — not shown to the lead/contact.' } },
   ],
   hooks: {
-    beforeChange: [defaultLeadSourceToWebsite],
+    beforeChange: [defaultLeadSourceToWebsite, computeLeadQualification],
     afterChange: [syncContactAfterLeadChange, sendLeadAutoReply, forwardLeadToN8n, sendMetaLeadCapiEvent],
   },
 }
