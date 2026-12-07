@@ -11,8 +11,9 @@ export const Leads: CollectionConfig = {
   slug: 'leads',
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'formType', 'source', 'email', 'phone', 'companyName', 'serviceCategory', 'createdAt'],
+    defaultColumns: ['name', 'status', 'formType', 'source', 'email', 'phone', 'companyName', 'serviceCategory', 'createdAt'],
     group: 'CRM',
+    listSearchableFields: ['name', 'email', 'phone', 'companyName', 'message', 'utmSource', 'utmCampaign'],
   },
   access: {
     read: ({ req }) => Boolean(req.user),
@@ -22,6 +23,27 @@ export const Leads: CollectionConfig = {
   },
   fields: [
     { name: 'name', type: 'text', required: true },
+    {
+      name: 'status',
+      type: 'select',
+      required: true,
+      defaultValue: 'new',
+      options: [
+        { label: 'New', value: 'new' },
+        { label: 'Contacting', value: 'contacting' },
+        { label: 'In Progress', value: 'in-progress' },
+        { label: 'Follow-Up Later', value: 'follow-up-later' },
+        { label: 'Qualified', value: 'qualified' },
+        { label: 'Not a Fit', value: 'not-a-fit' },
+        { label: 'Converted', value: 'converted' },
+      ],
+      admin: {
+        description: 'Flag where this lead stands. Editable directly from the table (no need to open the lead) or from this detail view.',
+        components: {
+          Cell: '/components/admin/leads/LeadStatusCell#LeadStatusCell',
+        },
+      },
+    },
     // Not required — Design My Website's step 2 makes email optional by
     // design (WhatsApp number is the real contact channel there).
     { name: 'email', type: 'email' },

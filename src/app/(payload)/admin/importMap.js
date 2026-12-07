@@ -44,6 +44,8 @@ import { TestConnectionButton as TestConnectionButton_13b2a100df4a4ae16e87a185b4
 import { SendTestEmailPanel as SendTestEmailPanel_a543320bf633fe59ed8e5af46dfcde30 } from '../../../components/admin/smtp/SendTestEmailPanel'
 import { UnderConstruction as UnderConstruction_22bf5cea5a018d9e3b1dfc749704eb08 } from '../../../components/admin/UnderConstruction'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { LeadStatusCell as LeadStatusCell_a1b2c3d4e5f60718293a4b5c6d7e8f90 } from '../../../components/admin/leads/LeadStatusCell'
+import { MergeDuplicatesButton as MergeDuplicatesButton_b2c3d4e5f60718293a4b5c6d7e8f9012 } from '../../../components/admin/contacts/MergeDuplicatesButton'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
@@ -92,5 +94,7 @@ export const importMap = {
   "/components/admin/smtp/TestConnectionButton#TestConnectionButton": TestConnectionButton_13b2a100df4a4ae16e87a185b4b017b4,
   "/components/admin/smtp/SendTestEmailPanel#SendTestEmailPanel": SendTestEmailPanel_a543320bf633fe59ed8e5af46dfcde30,
   "/components/admin/UnderConstruction#UnderConstruction": UnderConstruction_22bf5cea5a018d9e3b1dfc749704eb08,
-  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
+  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "/components/admin/leads/LeadStatusCell#LeadStatusCell": LeadStatusCell_a1b2c3d4e5f60718293a4b5c6d7e8f90,
+  "/components/admin/contacts/MergeDuplicatesButton#MergeDuplicatesButton": MergeDuplicatesButton_b2c3d4e5f60718293a4b5c6d7e8f9012
 }

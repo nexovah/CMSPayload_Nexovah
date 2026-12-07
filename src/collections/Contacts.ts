@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { syncDripEnrollments } from '../hooks/syncDripEnrollments'
+import { detachContactReferencesBeforeDelete } from '../hooks/contactDelete'
+import { mergeDuplicateContacts } from '../hooks/mergeContacts'
 
 // Deduplicated customer records — one Contact can have many Leads over time
 // (see syncContactAfterLeadChange). Separate from Leads per the requested split.
@@ -9,6 +11,10 @@ export const Contacts: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'email', 'phone', 'company', 'source', 'updatedAt'],
     group: 'CRM',
+    listSearchableFields: ['name', 'email', 'phone', 'company'],
+    components: {
+      beforeListTable: ['/components/admin/contacts/MergeDuplicatesButton#MergeDuplicatesButton'],
+    },
   },
   access: {
     read: ({ req }) => Boolean(req.user),
@@ -68,8 +74,23 @@ export const Contacts: CollectionConfig = {
         )
       },
     },
+    {
+      // Admin-only — scans every Contact for likely duplicates (same phone
+      // number + similar name) and merges each group into its oldest
+      // record. See mergeDuplicateContacts for the matching rules.
+      path: '/merge-duplicates',
+      method: 'post',
+      handler: async (req) => {
+        if (!req.user) {
+          return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+        const result = await mergeDuplicateContacts(req.payload)
+        return Response.json(result)
+      },
+    },
   ],
   hooks: {
     afterChange: [syncDripEnrollments],
+    beforeDelete: [detachContactReferencesBeforeDelete],
   },
 }

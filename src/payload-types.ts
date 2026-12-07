@@ -1389,6 +1389,10 @@ export interface Blog {
 export interface Lead {
   id: number;
   name: string;
+  /**
+   * Flag where this lead stands. Editable directly from the table (no need to open the lead) or from this detail view.
+   */
+  status: 'new' | 'contacting' | 'in-progress' | 'follow-up-later' | 'qualified' | 'not-a-fit' | 'converted';
   email?: string | null;
   phone?: string | null;
   formType: 'contact' | 'quote' | 'design-my-website' | 'crm';
@@ -3119,6 +3123,7 @@ export interface BlogsSelect<T extends boolean = true> {
  */
 export interface LeadsSelect<T extends boolean = true> {
   name?: T;
+  status?: T;
   email?: T;
   phone?: T;
   formType?: T;
@@ -3859,7 +3864,7 @@ export interface AppSetting {
    */
   defaultFromEmail?: string | null;
   /**
-   * Comma separated list of e-mail addresses to which admin notifications (import updates, campaign completion, failure, etc) should be sent.
+   * Comma separated list of e-mail addresses notified on every new Lead — Contact form, Get a Quote, and Build My Business (/build-my-business) all send here, plus import/campaign admin notifications. Add or remove addresses any time; takes effect on the next submission, no redeploy needed.
    */
   adminNotificationEmails?: string | null;
   /**

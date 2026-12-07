@@ -15,6 +15,7 @@ export const Orders: CollectionConfig = {
     useAsTitle: 'orderNumber',
     defaultColumns: ['orderNumber', 'status', 'plan', 'amount', 'customerName', 'customerPhone', 'expiryDate', 'createdAt'],
     group: 'Sales',
+    listSearchableFields: ['orderNumber', 'customerName', 'customerEmail', 'customerPhone', 'razorpayOrderId', 'razorpayPaymentId'],
     description: 'Only status may be changed here (to Cancelled or Refunded) — every other field is set automatically by the payment flow and is not meant to be hand-edited. Cancelling/Refunding is synced to Razorpay — see the beforeChange hook.',
   },
   access: {
@@ -26,9 +27,11 @@ export const Orders: CollectionConfig = {
     // Admins can update — restricted in practice to `status` transitions by
     // the beforeChange hook below (which rejects any other field change).
     update: ({ req }) => Boolean(req.user),
-    // No delete — a bad/unpaid order gets Cancelled, not removed, so the
-    // record (and the audit trail) always stays.
-    delete: () => false,
+    // Admins can delete (e.g. scrap/test orders created while testing
+    // checkout) — Cancelled/Refunded remain the normal way to retire a real
+    // paid/unpaid order and keep its audit trail; delete is for records that
+    // should never have existed.
+    delete: ({ req }) => Boolean(req.user),
   },
   fields: [
     {
