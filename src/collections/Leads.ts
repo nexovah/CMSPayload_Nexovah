@@ -197,6 +197,11 @@ export const Leads: CollectionConfig = {
     { name: 'optInText', type: 'text', admin: { description: 'Exact consent label text shown to the customer at the time — kept verbatim for compliance, not re-derived later if the copy changes.', readOnly: true } },
     { name: 'contact', type: 'relationship', relationTo: 'contacts', admin: { readOnly: true } },
     { name: 'note', type: 'richText', admin: { description: 'Internal note — not shown to the lead/contact.' } },
+    {
+      name: 'bmbFollowupSentAt',
+      type: 'date',
+      admin: { description: 'Timestamp the BMB package-brochure follow-up email was sent — read-only, set by the scheduler.', readOnly: true, hidden: true },
+    },
   ],
   hooks: {
     beforeChange: [defaultLeadSourceToWebsite, enforceLeadRequiredFields, computeLeadQualification],

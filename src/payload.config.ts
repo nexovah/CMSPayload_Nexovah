@@ -32,10 +32,12 @@ import { N8NSettings } from './globals/N8NSettings'
 import { ExpiryReminders } from './globals/ExpiryReminders'
 import { PaymentGateway } from './globals/PaymentGateway'
 import { OnboardingEmail } from './globals/OnboardingEmail'
+import { BmbFollowupEmail } from './globals/BmbFollowupEmail'
 import { runDueScheduledCampaigns, resumeDailyLimitPausedCampaigns } from './lib/campaignSend'
 import { runDueAutomationSteps } from './lib/automationSend'
 import { runDueExpiryReminders } from './lib/expiryReminders'
 import { runDueOnboardingEmails } from './lib/onboardingEmail'
+import { runDueBmbFollowupEmails } from './lib/bmbFollowupEmail'
 import { createOrderEndpoint, verifyPaymentEndpoint } from './endpoints/razorpay'
 import { razorpayWebhookEndpoint } from './endpoints/razorpayWebhook'
 
@@ -43,6 +45,7 @@ const SCHEDULED_CAMPAIGN_CHECK_INTERVAL_MS = 60_000
 const AUTOMATION_STEP_CHECK_INTERVAL_MS = 60_000
 const DAILY_LIMIT_RESUME_CHECK_INTERVAL_MS = 60_000
 const EXPIRY_REMINDER_CHECK_INTERVAL_MS = 60_000
+const BMB_FOLLOWUP_CHECK_INTERVAL_MS = 60_000
 const ONBOARDING_EMAIL_CHECK_INTERVAL_MS = 60_000
 
 const filename = fileURLToPath(import.meta.url)
@@ -77,7 +80,7 @@ export default buildConfig({
     Categories,
     Redirects,
   ],
-  globals: [SiteSettings, AppSettings, N8NSettings, ExpiryReminders, PaymentGateway, OnboardingEmail],
+  globals: [SiteSettings, AppSettings, N8NSettings, ExpiryReminders, PaymentGateway, OnboardingEmail, BmbFollowupEmail],
   endpoints: [createOrderEndpoint, verifyPaymentEndpoint, razorpayWebhookEndpoint],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
@@ -148,5 +151,12 @@ export default buildConfig({
     setInterval(() => {
       runDueOnboardingEmails(payload).catch((err) => payload.logger.error(`Onboarding email check failed: ${err instanceof Error ? err.message : err}`))
     }, ONBOARDING_EMAIL_CHECK_INTERVAL_MS)
+
+    // Polls Build My Business Leads for the package-brochure follow-up
+    // email — sent once, a fixed delay (default 60s) after the lead
+    // confirmation email. Same in-process caveat as the others above.
+    setInterval(() => {
+      runDueBmbFollowupEmails(payload).catch((err) => payload.logger.error(`BMB follow-up email check failed: ${err instanceof Error ? err.message : err}`))
+    }, BMB_FOLLOWUP_CHECK_INTERVAL_MS)
   },
 })

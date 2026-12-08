@@ -139,6 +139,7 @@ export interface Config {
     'expiry-reminders': ExpiryReminder;
     'payment-gateway': PaymentGateway;
     'onboarding-email': OnboardingEmail;
+    'bmb-followup-email': BmbFollowupEmail;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
@@ -147,6 +148,7 @@ export interface Config {
     'expiry-reminders': ExpiryRemindersSelect<false> | ExpiryRemindersSelect<true>;
     'payment-gateway': PaymentGatewaySelect<false> | PaymentGatewaySelect<true>;
     'onboarding-email': OnboardingEmailSelect<false> | OnboardingEmailSelect<true>;
+    'bmb-followup-email': BmbFollowupEmailSelect<false> | BmbFollowupEmailSelect<true>;
   };
   locale: null;
   widgets: {
@@ -1509,6 +1511,10 @@ export interface Lead {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Timestamp the BMB package-brochure follow-up email was sent — read-only, set by the scheduler.
+   */
+  bmbFollowupSentAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3165,6 +3171,7 @@ export interface LeadsSelect<T extends boolean = true> {
   optInText?: T;
   contact?: T;
   note?: T;
+  bmbFollowupSentAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4287,6 +4294,28 @@ export interface OnboardingEmail {
   createdAt?: string | null;
 }
 /**
+ * Sent automatically a fixed delay after a Build My Business lead's confirmation email — summarizes the full package and ends with a Buy button to the Razorpay payment page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bmb-followup-email".
+ */
+export interface BmbFollowupEmail {
+  id: number;
+  enabled?: boolean | null;
+  /**
+   * How long after the lead confirmation email this one goes out. Checked every 60 seconds, so actual timing can run up to a minute later than this value.
+   */
+  delaySeconds?: number | null;
+  /**
+   * The Buy button at the end of the email links here. Update any time with no redeploy.
+   */
+  razorpayLink?: string | null;
+  subject?: string | null;
+  buttonLabel?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
@@ -4748,6 +4777,20 @@ export interface OnboardingEmailSelect<T extends boolean = true> {
   template?: T;
   subject?: T;
   onboardingFormUrl?: T;
+  buttonLabel?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bmb-followup-email_select".
+ */
+export interface BmbFollowupEmailSelect<T extends boolean = true> {
+  enabled?: T;
+  delaySeconds?: T;
+  razorpayLink?: T;
+  subject?: T;
   buttonLabel?: T;
   updatedAt?: T;
   createdAt?: T;
