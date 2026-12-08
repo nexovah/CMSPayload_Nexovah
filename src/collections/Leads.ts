@@ -147,7 +147,7 @@ export const Leads: CollectionConfig = {
       options: [
         { label: 'This week', value: 'this-week' },
         { label: 'This month', value: 'this-month' },
-        { label: 'Just exploring', value: 'exploring' },
+        { label: 'No Time Limit', value: 'exploring' },
       ],
     },
     {
@@ -157,7 +157,7 @@ export const Leads: CollectionConfig = {
       options: [
         { label: 'Yes, ready', value: 'yes' },
         { label: 'Need to discuss', value: 'discuss' },
-        { label: 'Looking for free', value: 'no' },
+        { label: 'Partial Payment', value: 'no' },
       ],
     },
     {

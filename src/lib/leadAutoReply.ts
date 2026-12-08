@@ -67,12 +67,12 @@ const BUSINESS_STAGE_LABELS: Record<string, string> = {
 const GO_LIVE_TIMELINE_LABELS: Record<string, string> = {
   'this-week': 'This week',
   'this-month': 'This month',
-  exploring: 'Just exploring',
+  exploring: 'No Time Limit',
 }
 const BUDGET_FIT_LABELS: Record<string, string> = {
   yes: 'Yes, ready',
   discuss: 'Need to discuss',
-  no: 'Looking for free',
+  no: 'Partial Payment',
 }
 
 async function findTemplateByName(payload: Payload, name: string) {
