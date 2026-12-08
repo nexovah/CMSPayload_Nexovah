@@ -20,9 +20,9 @@ export const BmbFollowupEmail: GlobalConfig = {
     {
       name: 'delaySeconds',
       type: 'number',
-      defaultValue: 60,
+      defaultValue: 30,
       label: 'Delay After Lead Confirmation (seconds)',
-      admin: { description: 'How long after the lead confirmation email this one goes out. Checked every 60 seconds, so actual timing can run up to a minute later than this value.' },
+      admin: { description: 'How long after the lead confirmation email this one goes out. Checked every 15 seconds, so actual timing can run up to 15s later than this value.' },
     },
     {
       name: 'razorpayLink',

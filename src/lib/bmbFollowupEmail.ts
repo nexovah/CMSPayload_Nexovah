@@ -135,6 +135,14 @@ function isBuildMyBusinessLead(lead: LeadLike): boolean {
   return lead.formType === 'design-my-website'
 }
 
+// Guards against two ticks overlapping — a slow send batch (many leads at
+// once, or a slow SMTP round trip) could otherwise still be running when
+// the next 60s interval fires, and both runs would pick up the same
+// not-yet-flagged leads before either write lands, double-sending. This is
+// exactly what happened the first time this scheduler went live against a
+// backlog of historical leads.
+let isRunning = false
+
 // Runs on the same 60s-tick pattern as onboardingEmail/expiryReminders —
 // checks every Build My Business Lead that hasn't had this email sent yet,
 // and sends it once `delaySeconds` has elapsed since the Lead's own
@@ -142,11 +150,21 @@ function isBuildMyBusinessLead(lead: LeadLike): boolean {
 // so createdAt is effectively "confirmation email sent at"). DB-backed
 // (bmbFollowupSentAt on the Lead), not an in-memory setTimeout.
 export async function runDueBmbFollowupEmails(payload: Payload): Promise<void> {
+  if (isRunning) return
+  isRunning = true
+  try {
+    await runDueBmbFollowupEmailsInner(payload)
+  } finally {
+    isRunning = false
+  }
+}
+
+async function runDueBmbFollowupEmailsInner(payload: Payload): Promise<void> {
   const settings = await payload.findGlobal({ slug: 'bmb-followup-email' })
   if (!settings.enabled) return
   if (!settings.razorpayLink) return
 
-  const delayMs = (settings.delaySeconds ?? 60) * 1000
+  const delayMs = (settings.delaySeconds ?? 30) * 1000
   const subject = settings.subject || "Here's everything in your ₹9,999/year Business Growth Package | Nexovah Technology"
   const buttonLabel = settings.buttonLabel || 'Buy Now — ₹9,999/year'
 
