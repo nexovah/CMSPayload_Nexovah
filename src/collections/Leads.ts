@@ -5,6 +5,7 @@ import { sendLeadAutoReply } from '../hooks/sendLeadAutoReply'
 import { forwardLeadToN8n } from '../hooks/n8nWebhook'
 import { sendMetaLeadCapiEvent } from '../hooks/metaCapi'
 import { computeLeadQualification } from '../hooks/leadQualification'
+import { enforceLeadRequiredFields } from '../hooks/enforceLeadRequiredFields'
 
 // The "CRM" — every Contact form + Get a Quote form submission lands here,
 // tagged by formType so the two are filterable without needing two collections.
@@ -198,7 +199,7 @@ export const Leads: CollectionConfig = {
     { name: 'note', type: 'richText', admin: { description: 'Internal note — not shown to the lead/contact.' } },
   ],
   hooks: {
-    beforeChange: [defaultLeadSourceToWebsite, computeLeadQualification],
+    beforeChange: [defaultLeadSourceToWebsite, enforceLeadRequiredFields, computeLeadQualification],
     afterChange: [syncContactAfterLeadChange, sendLeadAutoReply, forwardLeadToN8n, sendMetaLeadCapiEvent],
   },
 }

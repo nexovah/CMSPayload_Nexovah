@@ -212,7 +212,137 @@ async function notifyAdminsOfUntemplatedLead(payload: Payload, lead: LeadLike): 
   }
 }
 
+// Everything the Build My Business 2-step form actually collects, decoded
+// from the Lead's fields for display: step 1's industry chip (stored as the
+// first line of `message` — see DesignMyWebsitePage.tsx's handleStep2Submit)
+// and the 3 qualifying answers, plus step 2's name/email/phone. Used by both
+// the submitter confirmation and the admin alert so neither ever shows a
+// blank "Project Brief" again.
+function decodeBmbMessage(message?: string | null): string {
+  if (!message) return '—'
+  const firstLine = message.split('\n')[0] || ''
+  return firstLine.replace(/^\[Low intent[^\]]*\]\s*/i, '').trim() || '—'
+}
+
+function isBuildMyBusinessLead(lead: LeadLike): boolean {
+  return lead.formType === 'design-my-website' || (lead.formType === 'contact' && /\[Low intent/i.test(lead.message || ''))
+}
+
+function buildBmbFieldRows(lead: LeadLike): [string, string | null | undefined][] {
+  return [
+    ['Business Name', lead.companyName],
+    ['Industry', decodeBmbMessage(lead.message)],
+    ['Business running today?', lead.businessStage ? BUSINESS_STAGE_LABELS[lead.businessStage] || lead.businessStage : undefined],
+    ['Go-live timeline', lead.goLiveTimeline ? GO_LIVE_TIMELINE_LABELS[lead.goLiveTimeline] || lead.goLiveTimeline : undefined],
+    ['₹9,999/year within budget?', lead.budgetFit ? BUDGET_FIT_LABELS[lead.budgetFit] || lead.budgetFit : undefined],
+    ['Name', lead.name],
+    ['Email', lead.email],
+    ['Phone', lead.phone],
+  ]
+}
+
+function bmbFieldRowsHtml(rows: [string, string | null | undefined][]): string {
+  return rows
+    .filter(([, value]) => value)
+    .map(
+      ([label, value], i) =>
+        `<tr>
+          <td style="padding:12px 0; ${i > 0 ? 'border-top:1px solid #E7ECE3;' : ''} font-size:14px; font-weight:600; color:#6b6b6b; width:180px; vertical-align:top;">${label}</td>
+          <td style="padding:12px 0; ${i > 0 ? 'border-top:1px solid #E7ECE3;' : ''} font-size:14px; font-weight:600; color:#013025;">${value}</td>
+        </tr>`,
+    )
+    .join('')
+}
+
+// Branded confirmation for the Build My Business form — same card shell as
+// the admin alert, headline banner in the brand's lime-to-green gradient
+// (matching the price card / CTA buttons on /build-my-business itself) so
+// every touchpoint — page, admin alert, customer email — reads as one
+// product, not three different templates bolted together.
+function buildBmbEmailHtml(lead: LeadLike, opts: { forAdmin: boolean; adminLeadUrl?: string }): string {
+  const rows = buildBmbFieldRows(lead)
+  const heading = opts.forAdmin ? `New Build My Business lead — ${lead.name}` : `We've Got Your Business Details!`
+  const intro = opts.forAdmin
+    ? 'A new Build My Business enquiry just came in with the details below.'
+    : "Thanks for telling us about your business — here's what you submitted. Our team will follow up on WhatsApp shortly to get your website live."
+
+  return `
+    <div style="margin:0; padding:0; background-color:#E7ECE3; font-family:'Inter',Arial,Helvetica,sans-serif;">
+      <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color:#E7ECE3;">
+        <tr>
+          <td align="center" style="padding:32px 12px;">
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="600" style="max-width:600px; width:100%; background-color:#FAFFFB; border-radius:16px; overflow:hidden;">
+              <tr>
+                <td align="center" style="padding:32px 40px 0 40px;">
+                  <img src="https://cms.nexovah.com/api/campaign-media/file/Email_Logo_Nexovah.png" alt="Nexovah Technology" width="140" style="display:block; width:140px; height:auto;">
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:24px 40px 0 40px;">
+                  <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                    <tr>
+                      <td align="center" bgcolor="#58E860" style="background:linear-gradient(107deg, #C3ED5E 24.966%, #58E860 65.821%, #29D541 91.241%); border-radius:12px; padding:18px 24px;">
+                        <span style="font-size:11px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:#013025;">Build My Business</span>
+                        <div style="margin-top:4px; font-size:20px; font-weight:800; color:#013025; line-height:1.3;">${heading}</div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:20px 40px 28px 40px;">
+                  <p style="margin:0 0 20px 0; font-size:14px; line-height:21px; color:#013025;">${intro}</p>
+                  <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-collapse:collapse;">
+                    ${bmbFieldRowsHtml(rows)}
+                  </table>
+                  ${
+                    opts.forAdmin && opts.adminLeadUrl
+                      ? `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-top:28px;">
+                          <tr>
+                            <td align="center" bgcolor="#00D45F" style="border-radius:8px;">
+                              <a href="${opts.adminLeadUrl}" target="_blank" style="display:block; padding:12px 22px; font-size:14px; font-weight:700; color:#013025; text-decoration:none; white-space:nowrap;">
+                                View Lead in CMS →
+                              </a>
+                            </td>
+                          </tr>
+                        </table>`
+                      : `<p style="margin:24px 0 0 0; font-size:13px; line-height:19px; color:#6b6b6b;">Submitted ${formatSubmissionDate(lead.createdAt)}</p>`
+                  }
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </div>`
+}
+
 export async function sendLeadAutoReplyEmail(payload: Payload, lead: LeadLike): Promise<void> {
+  if (isBuildMyBusinessLead(lead)) {
+    const appSettings = await payload.findGlobal({ slug: 'app-settings' })
+    const siteSettings = await payload.findGlobal({ slug: 'site-settings' })
+    const rootUrl = appSettings.rootUrl || process.env.NEXT_PUBLIC_SERVER_URL || 'https://cms.nexovah.com'
+    const adminLeadUrl = `${rootUrl}/admin/collections/leads/${lead.id}`
+    const subject = `We've received your business details — Nexovah Technology`
+
+    if (lead.email) {
+      await sendEmail(payload, { to: lead.email, subject, html: buildBmbEmailHtml(lead, { forAdmin: false }) })
+    }
+
+    const adminEmails = (appSettings.adminNotificationEmails || siteSettings.contactEmail || '')
+      .split(',')
+      .map((s: string) => s.trim())
+      .filter(Boolean)
+    for (const adminEmail of adminEmails) {
+      await sendEmail(payload, {
+        to: adminEmail,
+        subject: `[New Lead] ${lead.name} — Build My Business`,
+        html: buildBmbEmailHtml(lead, { forAdmin: true, adminLeadUrl }),
+      })
+    }
+    return
+  }
+
   const templateName = TEMPLATE_NAME_BY_FORM_TYPE[lead.formType || '']
   if (!templateName) {
     // formType has no customer-facing auto-reply template (Design My
