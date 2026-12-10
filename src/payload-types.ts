@@ -4303,7 +4303,7 @@ export interface BmbFollowupEmail {
   id: number;
   enabled?: boolean | null;
   /**
-   * How long after the lead confirmation email this one goes out. Checked every 60 seconds, so actual timing can run up to a minute later than this value.
+   * How long after the lead confirmation email this one goes out. Checked every 15 seconds, so actual timing can run up to 15s later than this value.
    */
   delaySeconds?: number | null;
   /**
