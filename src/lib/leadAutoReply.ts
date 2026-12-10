@@ -52,6 +52,8 @@ type LeadLike = {
   serviceCategory?: string | null
   timelineDays?: number | null
   budget?: string | null
+  businessRole?: string | null
+  registrationStatus?: string | null
   businessStage?: string | null
   goLiveTimeline?: string | null
   budgetFit?: string | null
@@ -64,8 +66,19 @@ const BUSINESS_STAGE_LABELS: Record<string, string> = {
   launching: 'Launching soon',
   idea: 'Just an idea',
 }
+const BUSINESS_ROLE_LABELS: Record<string, string> = {
+  owner: 'Owner / Founder',
+  manager: 'Manager / Partner',
+  freelancer: 'Freelancer / Agency',
+}
+const REGISTRATION_STATUS_LABELS: Record<string, string> = {
+  registered: 'Yes, registered',
+  applied: 'Applied',
+  'not-yet': 'Not yet',
+}
 const GO_LIVE_TIMELINE_LABELS: Record<string, string> = {
   'this-week': 'This week',
+  'next-week': 'Next week',
   'this-month': 'This month',
   exploring: 'No Time Limit',
 }
@@ -147,6 +160,8 @@ async function notifyAdminsOfUntemplatedLead(payload: Payload, lead: LeadLike): 
     ['Email', lead.email],
     ['Phone', lead.phone],
     ['Message / Industry', lead.message],
+    ...(lead.businessRole ? ([['You are', BUSINESS_ROLE_LABELS[lead.businessRole] || lead.businessRole]] as [string, string][]) : []),
+    ...(lead.registrationStatus ? ([['Business registered?', REGISTRATION_STATUS_LABELS[lead.registrationStatus] || lead.registrationStatus]] as [string, string][]) : []),
     ...(lead.businessStage ? ([['Business running?', BUSINESS_STAGE_LABELS[lead.businessStage] || lead.businessStage]] as [string, string][]) : []),
     ...(lead.goLiveTimeline ? ([['Go-live timeline', GO_LIVE_TIMELINE_LABELS[lead.goLiveTimeline] || lead.goLiveTimeline]] as [string, string][]) : []),
     ...(lead.budgetFit ? ([['Budget fit', BUDGET_FIT_LABELS[lead.budgetFit] || lead.budgetFit]] as [string, string][]) : []),
@@ -232,6 +247,8 @@ function buildBmbFieldRows(lead: LeadLike): [string, string | null | undefined][
   return [
     ['Business Name', lead.companyName],
     ['Industry', decodeBmbMessage(lead.message)],
+    ['You are', lead.businessRole ? BUSINESS_ROLE_LABELS[lead.businessRole] || lead.businessRole : undefined],
+    ['Business registered?', lead.registrationStatus ? REGISTRATION_STATUS_LABELS[lead.registrationStatus] || lead.registrationStatus : undefined],
     ['Business running today?', lead.businessStage ? BUSINESS_STAGE_LABELS[lead.businessStage] || lead.businessStage : undefined],
     ['Go-live timeline', lead.goLiveTimeline ? GO_LIVE_TIMELINE_LABELS[lead.goLiveTimeline] || lead.goLiveTimeline : undefined],
     ['₹9,999/year within budget?', lead.budgetFit ? BUDGET_FIT_LABELS[lead.budgetFit] || lead.budgetFit : undefined],

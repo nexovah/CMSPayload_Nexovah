@@ -131,13 +131,23 @@ export const Leads: CollectionConfig = {
       admin: { description: 'Labeled "Message" on the Contact form, "Project Scope" on the Get a Quote form.' },
     },
     {
-      name: 'businessStage',
+      name: 'businessRole',
       type: 'select',
-      admin: { description: 'Build My Business qualifying question — is the business running yet?' },
+      admin: { description: 'Build My Business qualifying question — "You are:"' },
       options: [
-        { label: "Yes, it's running", value: 'running' },
-        { label: 'Launching soon', value: 'launching' },
-        { label: 'Just an idea', value: 'idea' },
+        { label: 'Owner / Founder', value: 'owner' },
+        { label: 'Manager / Partner', value: 'manager' },
+        { label: 'Freelancer / Agency', value: 'freelancer' },
+      ],
+    },
+    {
+      name: 'registrationStatus',
+      type: 'select',
+      admin: { description: 'Build My Business qualifying question — is the business registered?' },
+      options: [
+        { label: 'Yes, registered', value: 'registered' },
+        { label: 'Applied', value: 'applied' },
+        { label: 'Not yet', value: 'not-yet' },
       ],
     },
     {
@@ -146,14 +156,28 @@ export const Leads: CollectionConfig = {
       admin: { description: 'Build My Business qualifying question — when do they want to go live?' },
       options: [
         { label: 'This week', value: 'this-week' },
+        { label: 'Next week', value: 'next-week' },
         { label: 'This month', value: 'this-month' },
-        { label: 'No Time Limit', value: 'exploring' },
+        // Kept only so leads saved before 10 Dec 2026 still display; no longer offered on the form.
+        { label: 'No Time Limit (old form)', value: 'exploring' },
+      ],
+    },
+    // The two fields below belong to the previous version of the form
+    // (before 10 Dec 2026). Kept read-only so older leads keep their answers.
+    {
+      name: 'businessStage',
+      type: 'select',
+      admin: { description: 'Old form (before 10 Dec 2026) — is the business running yet?', readOnly: true },
+      options: [
+        { label: "Yes, it's running", value: 'running' },
+        { label: 'Launching soon', value: 'launching' },
+        { label: 'Just an idea', value: 'idea' },
       ],
     },
     {
       name: 'budgetFit',
       type: 'select',
-      admin: { description: 'Build My Business qualifying question — is ₹9,999/year within budget?' },
+      admin: { description: 'Old form (before 10 Dec 2026) — is ₹9,999/year within budget?', readOnly: true },
       options: [
         { label: 'Yes, ready', value: 'yes' },
         { label: 'Need to discuss', value: 'discuss' },

@@ -1453,15 +1453,23 @@ export interface Lead {
    */
   message?: string | null;
   /**
-   * Build My Business qualifying question — is the business running yet?
+   * Build My Business qualifying question — "You are:"
    */
-  businessStage?: ('running' | 'launching' | 'idea') | null;
+  businessRole?: ('owner' | 'manager' | 'freelancer') | null;
+  /**
+   * Build My Business qualifying question — is the business registered?
+   */
+  registrationStatus?: ('registered' | 'applied' | 'not-yet') | null;
   /**
    * Build My Business qualifying question — when do they want to go live?
    */
-  goLiveTimeline?: ('this-week' | 'this-month' | 'exploring') | null;
+  goLiveTimeline?: ('this-week' | 'next-week' | 'this-month' | 'exploring') | null;
   /**
-   * Build My Business qualifying question — is ₹9,999/year within budget?
+   * Old form (before 10 Dec 2026) — is the business running yet?
+   */
+  businessStage?: ('running' | 'launching' | 'idea') | null;
+  /**
+   * Old form (before 10 Dec 2026) — is ₹9,999/year within budget?
    */
   budgetFit?: ('yes' | 'discuss' | 'no') | null;
   /**
@@ -3156,8 +3164,10 @@ export interface LeadsSelect<T extends boolean = true> {
   budgetCurrency?: T;
   budget?: T;
   message?: T;
-  businessStage?: T;
+  businessRole?: T;
+  registrationStatus?: T;
   goLiveTimeline?: T;
+  businessStage?: T;
   budgetFit?: T;
   qualified?: T;
   source?: T;
