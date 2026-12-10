@@ -8,7 +8,7 @@ import type { CollectionBeforeChangeHook } from 'payload'
 // unless every field the 2-step form collects is actually present, so a
 // forged/partial submission can never reach the CRM, the admin email, or
 // (via sendMetaLeadCapiEvent) Meta's Conversions API as a counted Lead.
-const REQUIRED_FOR_DESIGN_MY_WEBSITE = ['name', 'email', 'phone', 'businessStage', 'goLiveTimeline', 'budgetFit'] as const
+const REQUIRED_FOR_DESIGN_MY_WEBSITE = ['name', 'email', 'phone', 'businessRole', 'registrationStatus', 'goLiveTimeline'] as const
 
 export const enforceLeadRequiredFields: CollectionBeforeChangeHook = ({ data, operation }) => {
   if (operation !== 'create') return data

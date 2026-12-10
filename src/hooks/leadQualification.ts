@@ -1,9 +1,12 @@
 import type { CollectionBeforeChangeHook } from 'payload'
 
+// Every answer the current form offers counts as serious: the questions act
+// as a commitment step, not a filter. Remove a value here (and set
+// qualified: false on the frontend option) to treat it as low intent again.
 const SERIOUS: Record<string, string[]> = {
-  businessStage: ['running', 'launching'],
-  goLiveTimeline: ['this-week', 'this-month'],
-  budgetFit: ['yes', 'discuss'],
+  businessRole: ['owner', 'manager', 'freelancer'],
+  registrationStatus: ['registered', 'applied', 'not-yet'],
+  goLiveTimeline: ['this-week', 'next-week', 'this-month'],
 }
 
 // Derives Leads.qualified from the 3 Build My Business qualifying answers —
