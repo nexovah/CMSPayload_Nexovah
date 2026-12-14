@@ -14,8 +14,24 @@ function sha256(value: string): string {
   return crypto.createHash('sha256').update(value.trim().toLowerCase()).digest('hex')
 }
 
+// The public /api/leads endpoint is hit directly by the frontend's fetch()
+// call from whatever domain it's running on — localhost, dev.nexovah.com, or
+// nexovah.com all write to this same shared CMS, so a QA submission during
+// testing created a real Lead doc here and this hook fired a real Meta CAPI
+// Lead event for it, with no way to tell it apart from a real customer. A
+// cross-origin browser fetch always sends an Origin header, so this is a
+// reliable signal — unlike sourcePage (just a path, not a domain).
+function isProductionOrigin(req: { headers?: { get?: (name: string) => string | null } }): boolean {
+  const origin = req.headers?.get?.('origin') || req.headers?.get?.('referer') || ''
+  return /^https?:\/\/(www\.)?nexovah\.com(\/|$)/.test(origin)
+}
+
 export const sendMetaLeadCapiEvent: CollectionAfterChangeHook = ({ doc, operation, req }) => {
   if (operation !== 'create' || doc.formType !== 'design-my-website') return doc
+  if (!isProductionOrigin(req)) {
+    req.payload.logger.info(`Meta CAPI Lead skipped for lead ${doc.id}: non-production origin`)
+    return doc
+  }
 
   void req.payload
     .findGlobal({ slug: 'site-settings', depth: 0 })

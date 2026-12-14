@@ -1,6 +1,18 @@
 import type { CollectionAfterChangeHook } from 'payload'
 import crypto from 'crypto'
 
+// Same leak as metaCapi.ts's Lead hook: the browser-round-trip payment flow
+// (create-order/verify-payment, hit directly from the frontend) is reachable
+// from localhost/dev.nexovah.com just as easily as from nexovah.com, since
+// all three write to the same shared CMS. Only checked for the 'website'
+// actionSource below — the Payment Link webhook flow never has a browser
+// origin to check (Razorpay's servers call it directly) and is already
+// gated by Razorpay's own webhook signature verification.
+function isProductionOrigin(req: { headers?: { get?: (name: string) => string | null } }): boolean {
+  const origin = req.headers?.get?.('origin') || req.headers?.get?.('referer') || ''
+  return /^https?:\/\/(www\.)?nexovah\.com(\/|$)/.test(origin)
+}
+
 // Server-side Purchase event for Orders, sent via Meta's Conversions API.
 // Needed because most payments on Design My Website happen through the
 // Razorpay Payment Link / WhatsApp flow (razorpayWebhook.ts), where the
@@ -57,6 +69,11 @@ export const sendMetaPurchaseCapiEvent: CollectionAfterChangeHook = ({ doc, prev
       // Link ids (razorpayWebhook.ts) start "plink_" and have no browser
       // round-trip at all.
       const actionSource = doc.razorpayOrderId?.startsWith('order_') ? 'website' : 'system_generated'
+
+      if (actionSource === 'website' && !isProductionOrigin(req)) {
+        req.payload.logger.info(`Meta Purchase CAPI skipped for order ${doc.orderNumber}: non-production origin`)
+        return
+      }
 
       const body = {
         data: [
