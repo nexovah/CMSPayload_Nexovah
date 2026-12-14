@@ -26,7 +26,8 @@ export const N8NSettings: GlobalConfig = {
           type: 'select',
           required: true,
           options: [
-            { label: 'Design My Website Form', value: 'design-my-website' },
+            { label: 'Build My Business Form', value: 'build-my-business' },
+            { label: 'Design My Website Form (legacy)', value: 'design-my-website' },
             { label: 'Get a Quote', value: 'quote' },
             { label: 'Contact Form', value: 'contact' },
           ],

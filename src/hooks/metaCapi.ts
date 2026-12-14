@@ -2,14 +2,14 @@ import type { CollectionAfterChangeHook } from 'payload'
 import crypto from 'crypto'
 
 // Server-side mirror of the browser's fbq('track', 'Lead') call on the
-// Design My Website form (see DesignMyWebsitePage.tsx) — sent via Meta's
+// Build My Business form (see DesignMyWebsitePage.tsx) — sent via Meta's
 // Conversions API so the Lead event still reaches Meta even when an ad
 // blocker or Safari's tracking prevention drops the client-side pixel call.
 // Shares the same event_id as the browser call (Leads.metaEventId, set by
 // the frontend at submit time) so Meta's dedup treats both as one event.
 //
-// Scope: Design My Website only, per the current setup — not Contact or
-// Get a Quote.
+// Scope: Build My Business only — Meta ads only point to /build-my-business,
+// so Contact, Get a Quote, etc. must never send a standard Lead conversion.
 function sha256(value: string): string {
   return crypto.createHash('sha256').update(value.trim().toLowerCase()).digest('hex')
 }
@@ -27,7 +27,7 @@ function isProductionOrigin(req: { headers?: { get?: (name: string) => string | 
 }
 
 export const sendMetaLeadCapiEvent: CollectionAfterChangeHook = ({ doc, operation, req }) => {
-  if (operation !== 'create' || doc.formType !== 'design-my-website') return doc
+  if (operation !== 'create' || doc.formType !== 'build-my-business') return doc
   if (!isProductionOrigin(req)) {
     req.payload.logger.info(`Meta CAPI Lead skipped for lead ${doc.id}: non-production origin`)
     return doc

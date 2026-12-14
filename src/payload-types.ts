@@ -1397,7 +1397,7 @@ export interface Lead {
   status: 'new' | 'contacting' | 'in-progress' | 'follow-up-later' | 'qualified' | 'not-a-fit' | 'converted';
   email?: string | null;
   phone?: string | null;
-  formType: 'contact' | 'quote' | 'design-my-website' | 'crm';
+  formType: 'contact' | 'quote' | 'design-my-website' | 'build-my-business' | 'crm';
   companyName?: string | null;
   /**
    * e.g. https://example.com — must include a valid domain extension (.com, .in, .eu, etc).
@@ -4179,7 +4179,7 @@ export interface N8NSetting {
         /**
          * Which form's submissions POST to this webhook. Only one enabled row per form type is used.
          */
-        formType: 'design-my-website' | 'quote' | 'contact';
+        formType: 'build-my-business' | 'design-my-website' | 'quote' | 'contact';
         /**
          * The n8n Webhook trigger node's Production URL (POST method).
          */
